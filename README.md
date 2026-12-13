@@ -1,11 +1,10 @@
 # Catcher Man
 
-**ステージ上のアイテムを「掴む・投げる・振る・置く」ことでステージのギミックや敵を攻略する、2Dキャラクターと3Dステージを組み合わせた横スクロールアクションゲームです。**
+**ステージ上のアイテムを「掴む・投げる・振る・置く」ことで敵や仕掛けを攻略する、2Dキャラクターと3Dステージを組み合わせた横スクロールアクションゲームです。**
 
-取得したアイテムを武器として使うか、足場や仕掛けのために残すかを選びながら、アイテムを戦闘とステージ攻略の両方で役割を持たせることを目指しています。
+取得したアイテムを武器として消費するか、足場や仕掛けに利用するかを選ぶことが遊びの中心です。
 
-> **開発中の作品です（2026年10月30日時点）。**  
-> 本リポジトリではUnityプロジェクトと実装コードを公開しています。完成版ではなく、ステージ制作・演出・当たり判定などを継続して調整しています。
+> **開発中の作品です。** この説明は公開リポジトリの2026年11月10日までの実装を確認して更新しています。タイトル画面とステージ1の制作が進んでいますが、完成版ではありません。記載した機能はコードと設定を確認したもので、全ルートの通しプレイを保証するものではありません。
 
 ## 制作概要
 
@@ -14,11 +13,11 @@
 | ジャンル | 横スクロールアクション |
 | プレイ人数 | 1人 |
 | 制作形態 | 個人制作 |
-| 主な制作範囲 | ゲームの企画、C#によるゲームロジック、ギミック・UIの実装、ステージ構成 |
+| 主な制作範囲 | 企画、C#によるゲームロジック、ギミック・UIの実装、ステージ構成 |
 | 制作期間 | 2026年8月〜開発継続中 |
 | 開発環境 | Unity 6000.0.73f1 / C# |
-| 使用技術 | Universal Render Pipeline、Input System、Cinemachine、ScriptableObject、3D物理演算 |
-| 操作 | キーボード・マウス／ゲームパッド用の入力設定あり |
+| 使用技術 | Universal Render Pipeline、Input System、Cinemachine、Timeline、ScriptableObject、3D物理演算 |
+| 入力 | キーボード・マウス／ゲームパッド向けの設定 |
 
 グラフィックやエフェクトには外部アセットも使用しています。
 
@@ -26,98 +25,92 @@
 
 ### アイテムを使い分けるアクション
 
-- **掴む**：接触したアイテムを取得し、4枠のスロットで管理します。同じ種類のアイテムは個数をまとめて保持します。
-- **投げる**：選択中のアイテムを前方へ投げ、敵への攻撃などに利用します。
-- **振る**：装備したアイテムを振って攻撃します。鉄球など、一部のアイテムには専用の動作を用意しています。
-- **置く**：取得したアイテムをステージに再配置します。
+- **掴む**：取得したアイテムを4枠のスロットで管理し、同種のアイテムは個数をまとめます。
+- **投げる**：選択中のアイテムを投げ、敵への攻撃や仕掛けの操作に利用します。
+- **振る**：装備したアイテムを振って攻撃します。一部のアイテムには専用アクションがあります。
+- **置く**：所持アイテムをステージ上に配置します。
 - **探す**：周囲の取得可能なアイテムを強調表示します。
 
-### 戦闘とステージ攻略の連動
+ステージには、はしご、ボタン連動の扉、エレベーター、歯車、ベルトコンベアなどを実装しています。戦闘とステージ攻略の双方でアイテムを活用します。
 
-はしご、ボタン連動の扉、エレベーター、歯車、ベルトコンベアなどの仕組みを実装しています。アイテムを持ち運び、仕掛けに利用する遊びを組み合わせています。
+### タイトルからボス戦までの進行
 
-ボスには距離や状態に応じた移動・近接攻撃・射撃・特殊攻撃を実装しています。投げた歯車の命中回数によって特殊攻撃を封じ、専用アイテムをドロップする処理も用意しています。
+タイトル画面では決定入力後に色収差・画面のゆがみ・白フェードを使ってプレイシーンへ遷移します。遷移後は説明画像を表示してゲーム内時間と操作を一時停止し、もう一度決定するとプレイを開始します。
+
+ボスエリアではプレイヤーを演出位置まで自動歩行させ、Timelineによる登場演出が終わると操作と戦闘を開始します。ボスは近接攻撃と射撃を切り替え、条件に応じて特殊攻撃を行います。プレイヤーのHPが0になると暗転して「リトライ／タイトルに戻る」を表示します。ボス撃破後には結果表示の処理も用意しています。
 
 ## 操作方法
 
-現在プロジェクトに指定されている[PlayerAction.inputactions](Catcher_Man/Assets/InputSystem/PlayerAction.inputactions)の設定です。
+以下は[PlayerAction.inputactions](Catcher_Man/Assets/InputSystem/PlayerAction.inputactions)に登録された主な入力です。ゲームパッドの表示はSwitch Proコントローラー向けの設定です。
 
-| 操作 | キーボード・マウス | Switch Proコントローラー向け設定 |
+| 操作 | キーボード・マウス | ゲームパッド向け設定 |
 | --- | --- | --- |
 | 左右移動 | A / D | 左スティック左右 |
 | ジャンプ | Space | B／左スティック上 |
 | はしごを登る | はしごに触れてSpaceを押し続ける | はしごに触れてジャンプ入力を維持 |
-| しゃがむ | 左Shiftを押し続ける | 左スティック下 |
+| しゃがむ | 左Shiftを押し続ける | Y |
 | アイテムを掴む | E | A |
 | アイテムを探す | Qを押し続ける | 右スティック押し込み |
 | アイテムを置く | マウス右ボタン | ZR |
 | スロット切り替え | Tab | R |
 | アイテムを投げる | F | L |
 | アイテムを振る／専用アクション | X | X |
+| タイトル・説明画像の決定 | Enter | A |
+| ゲームオーバーの選択／決定 | ← / →、Enter | 左スティック、A |
 
-ゲームパッドは機種・接続方式によって認識が異なるため、すべての機器での動作を保証するものではありません。
+ゲームパッドは機種・接続方式によって入力の認識が異なる場合があります。
 
-## 実装で工夫した点
+## 技術詳細
 
-### 1. アイテム情報とシーン上の実体を分けて管理
+関連資料：[Catcher Man 技術詳細スライド](https://docs.google.com/presentation/d/1jB8qVymoL5H8Ipt102nIsDsVuz-cZoVqYMy0-uOD3ok/edit?slide=id.h183f734dd215fbb0_3_175#slide=id.h183f734dd215fbb0_3_175)
 
-[ItemDataBase.cs](Catcher_Man/Assets/Scripts/ItemDataBase.cs)をScriptableObjectとして作成し、ID・種類・アイコン・Prefab・攻撃値・投げる速度・装備時の大きさ・Collider設定などをまとめています。
+### アイテム情報とシーン上の実体を分けて管理
 
-所持スロットにはGameObjectそのものではなく**アイテムID**を保存し、個数は[SlotController.cs](Catcher_Man/Assets/Scripts/SlotController.cs)で管理します。取得時にステージ上のアイテムを破棄し、装備・投擲・設置時にはIDに対応するPrefabからインスタンスを生成します。
+[ItemDataBase.cs](Catcher_Man/Assets/Scripts/ItemDataBase.cs)はScriptableObjectで、アイテムのID・種類・アイコン・Prefab・攻撃値・投擲速度・装備時の大きさやCollider設定などを保持します。所持スロットはアイテムIDと個数を管理し、装備・投擲・設置時に対応するPrefabを生成します。これにより、所持情報とシーン上の物理オブジェクトを分けて扱います。
 
-この構成により、非表示にした元オブジェクトを持ち続ける方式から、所持情報と表示・物理挙動を分けた管理へ変更しました。共通のパラメータを一か所で調整し、装備時とステージ配置時で異なる見た目・当たり判定を設定できるようにしています。
+**関連コード：** [ActionController.cs](Catcher_Man/Assets/Scripts/ActionController.cs) / [SlotController.cs](Catcher_Man/Assets/Scripts/SlotController.cs) / [ItemGimmick.cs](Catcher_Man/Assets/Scripts/ItemGimmick.cs)
 
-**関連コード：** [ActionController.cs](Catcher_Man/Assets/Scripts/ActionController.cs) / [ItemGimmick.cs](Catcher_Man/Assets/Scripts/ItemGimmick.cs)
+### 移動入力・接触判定・見た目の分離
 
-### 2. 移動入力・物理処理・見た目の役割を分離
+[MoveController.cs](Catcher_Man/Assets/Scripts/MoveController.cs)はInput Systemから入力を受け取り、`FixedUpdate()`でRigidbodyの速度とジャンプを更新します。足元の[GroundCollisionArea.cs](Catcher_Man/Assets/Scripts/GroundCollisionArea.cs)による接触と本体Colliderの衝突情報を組み合わせて接地を判定します。はしごはプレイヤー本体との重なりを確認し、コンベアでは接触中の[ConveyorBelt.cs](Catcher_Man/Assets/Scripts/ConveyorBelt.cs)の速度と入力倍率を移動速度へ反映します。空中で壁に接触した場合は、壁へ押し込む方向の速度だけを止めます。
 
-Input Systemのイベントから移動・ジャンプなどの入力を受け取り、Rigidbodyの速度をFixedUpdateで更新しています。接地・はしご・コンベアへの接触はHashSetで管理し、複数のColliderへの接触を扱っています。
+しゃがみ時は足元の高さを保って本体Colliderを縮め、立ち上がり時には頭上の空間を調べます。見た目の切り替えは[PlayerSpriteController.cs](Catcher_Man/Assets/Scripts/PlayerSpriteController.cs)に分けています。
 
-しゃがみでは足元の高さを保ちながら本体Colliderを縮め、立ち上がるときに頭上の障害物を確認します。スプライトの選択は別クラスに分け、左右・移動・ジャンプ・しゃがみの状態に応じて切り替えます。しゃがみジャンプ中はしゃがみ姿を維持します。
+### 状態と接触情報を使ったボス・ギミック制御
 
-**関連コード：** [MoveController.cs](Catcher_Man/Assets/Scripts/MoveController.cs) / [PlayerSpriteController.cs](Catcher_Man/Assets/Scripts/PlayerSpriteController.cs)
+[BossController.cs](Catcher_Man/Assets/Scripts/BossController.cs)は移動・近接・射撃・特殊攻撃などの状態を管理します。[BossPassedWall.cs](Catcher_Man/Assets/Scripts/BossPassedWall.cs)がプレイヤーの自動歩行、ボス登場のTimeline、演出前後の操作・当たり判定の切り替えを担当します。通常BGMは演出中に止め、演出終了後にボス戦BGMへ切り替えます。
 
-### 3. 状態と接触情報を使った敵・ギミックの制御
+ボタン連動の扉は動作モードを設定で切り替えられます。歯車の設置判定では複数の接触相手を管理し、一つが離れただけでは状態を解除しないようにしています。
 
-ボスの行動を状態ごとに分け、攻撃中の判定やクールダウン、特殊攻撃の解除、撃破処理を制御しています。[IEnemyProvider](Catcher_Man/Assets/Scripts/IEnemyProvider.cs)を通して、敵の状態やプレイヤーへの方向を取得する構成も使用しています。
-
-ボタン連動の扉には「一定時間開く」「押している間だけ往復する」「一度だけ移動する」のモードを用意し、共通の処理を設定で使い分けています。歯車の設置判定では、複数の接触相手を保持することで、一つの歯車が離れただけで状態が解除されないようにしています。
-
-**関連コード：** [BossController.cs](Catcher_Man/Assets/Scripts/BossController.cs) / [ButtonDrivenDoor.cs](Catcher_Man/Assets/Scripts/ButtonDrivenDoor.cs) / [GearSet.cs](Catcher_Man/Assets/Scripts/GearSet.cs)
+**関連コード：** [BossBgmController.cs](Catcher_Man/Assets/Scripts/BossBgmController.cs) / [ButtonDrivenDoor.cs](Catcher_Man/Assets/Scripts/ButtonDrivenDoor.cs) / [GearSet.cs](Catcher_Man/Assets/Scripts/GearSet.cs)
 
 ## 現在の開発状況
 
-コード上では、基本移動・ジャンプ・しゃがみ・はしご移動、アイテムの取得／ストック／装備／投擲／設置、通常敵・ボスの行動、各種ギミック、スプライト切り替え、足音・ジャンプ音の処理を実装しています。
+公開コードには、基本移動・ジャンプ・しゃがみ・はしご移動、アイテムの取得／ストック／装備／投擲／設置、通常敵とボスの行動、ステージギミック、タイトル遷移、ボス登場演出、ゲームオーバー・結果表示、足音やBGMの切り替えが含まれます。
 
-現在は主に、以下の点を調整しています。
-
-- アイテム取得範囲、設置、攻撃時の当たり判定の整合性
-- コンベアなどのギミックとプレイヤーの物理挙動
-- ステージの配置、背景装飾、演出、難易度
-- 各機能を組み合わせた通しプレイでの不具合修正
-
-※ 実装済みの処理にも調整中の箇所があり、すべての組み合わせで動作確認が完了しているわけではありません。
+引き続き、アイテムの取得・設置・攻撃時の当たり判定、コンベアとプレイヤーの物理挙動、ステージの配置・演出・難易度、各要素を組み合わせた通しプレイを調整しています。
 
 ## プロジェクトの開き方
 
 1. このリポジトリを取得します。
-2. Unity Hubで、リポジトリ直下ではなく **`Catcher_Man`フォルダー**をプロジェクトとして追加します。
-3. Unity **6000.0.73f1**で開き、パッケージの読み込みを待ちます。
-4. [`Assets/Scenes/ProtoType.unity`](Catcher_Man/Assets/Scenes/ProtoType.unity)を開き、Playを実行します。
+2. Unity Hubでリポジトリ内の **`Catcher_Man`フォルダー** をプロジェクトとして追加します。
+3. Unity **6000.0.73f1** で開き、パッケージの読み込みを待ちます。
+4. [タイトルシーン](Catcher_Man/Assets/Scenes/Title.unity)を開いてPlayします。プレイシーンを直接確認する場合は[ProtoType.unity](Catcher_Man/Assets/Scenes/ProtoType.unity)を開きます。
 
-現在のBuild Settingsにも上記のシーンが登録されています。初回起動時のインポートには時間がかかる場合があります。
+Build Settingsにはタイトルシーンとプレイシーンが登録されています。初回のインポートには時間がかかる場合があります。
 
 ## コードを見る際の入口
 
 | 確認したい内容 | ファイル |
 | --- | --- |
-| アイテムを使う一連の処理 | [ActionController.cs](Catcher_Man/Assets/Scripts/ActionController.cs) |
-| アイテムのデータ定義・取得 | [ItemDataBase.cs](Catcher_Man/Assets/Scripts/ItemDataBase.cs) |
-| 移動・接地・ジャンプ・しゃがみ | [MoveController.cs](Catcher_Man/Assets/Scripts/MoveController.cs) |
-| ストック数とスロットUI | [SlotController.cs](Catcher_Man/Assets/Scripts/SlotController.cs) |
-| ボスの行動・特殊攻撃解除・撃破 | [BossController.cs](Catcher_Man/Assets/Scripts/BossController.cs) |
+| アイテムの取得・使用 | [ActionController.cs](Catcher_Man/Assets/Scripts/ActionController.cs) / [ItemGimmick.cs](Catcher_Man/Assets/Scripts/ItemGimmick.cs) |
+| アイテムのデータ定義とスロット | [ItemDataBase.cs](Catcher_Man/Assets/Scripts/ItemDataBase.cs) / [SlotController.cs](Catcher_Man/Assets/Scripts/SlotController.cs) |
+| プレイヤーの移動・接地・ジャンプ | [MoveController.cs](Catcher_Man/Assets/Scripts/MoveController.cs) / [GroundCollisionArea.cs](Catcher_Man/Assets/Scripts/GroundCollisionArea.cs) |
+| タイトルからゲーム開始まで | [TitleTransitionController.cs](Catcher_Man/Assets/Scripts/TitleTransitionController.cs) |
+| ボスの行動・登場演出 | [BossController.cs](Catcher_Man/Assets/Scripts/BossController.cs) / [BossPassedWall.cs](Catcher_Man/Assets/Scripts/BossPassedWall.cs) |
+| ゲームオーバーと結果表示 | [GameOverController.cs](Catcher_Man/Assets/Scripts/GameOverController.cs) / [VictoryResultUI.cs](Catcher_Man/Assets/Scripts/VictoryResultUI.cs) |
 | ボタンと扉の連動 | [ButtonPressGimmick.cs](Catcher_Man/Assets/Scripts/ButtonPressGimmick.cs) / [ButtonDrivenDoor.cs](Catcher_Man/Assets/Scripts/ButtonDrivenDoor.cs) |
-| 足音とエリアによる音の切り替え | [PlayerMovementAudio.cs](Catcher_Man/Assets/Scripts/PlayerMovementAudio.cs) / [FootstepSoundZone.cs](Catcher_Man/Assets/Scripts/FootstepSoundZone.cs) |
+| 足音とエリアによる音の切り替え | [PlayerMovementAudio.cs](Catcher_Man/Assets/Scripts/PlayerMovementAudio.cs) / [FootStepChangeArea.cs](Catcher_Man/Assets/Scripts/FootStepChangeArea.cs) |
 
 ## 素材について
 
