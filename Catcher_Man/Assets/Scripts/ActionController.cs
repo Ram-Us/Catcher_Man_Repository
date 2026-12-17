@@ -476,9 +476,17 @@ public class ActionController : MonoBehaviour
     rg.angularVelocity = Vector3.zero;
 
     // プレイヤーの向いている方向へ投げる
-    rg.AddForce(
-        beforeMoveDirection * -transform.right * dataBase.GetSpeedById(selectedItemId),
-        ForceMode.Impulse
+    Vector3 throwDirection =
+    (beforeMoveDirection * -transform.right).normalized;
+
+    float throwSpeed = dataBase.GetSpeedById(selectedItemId);
+
+    rg.linearVelocity = throwDirection * throwSpeed;
+
+    Debug.Log(
+        $"投擲：ID={selectedItemId}, Speed={throwSpeed}, " +
+        $"速度={rg.linearVelocity}, Mass={rg.mass}",
+        rgb
     );
     if (throwClip != null)
     {
