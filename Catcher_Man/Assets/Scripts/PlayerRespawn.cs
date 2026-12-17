@@ -7,7 +7,7 @@ public class PlayerRespawn : MonoBehaviour
     [SerializeField] private string savePointTag = "SavePoint";
     [SerializeField] private string fallZoneTag = "FallZone";
     [SerializeField] private float fallHeight = -20f;
-    [SerializeField] private BossPassedWall bossPassedWall;
+    [SerializeField] private BossController boss;
 
     [Header("復帰エフェクト")]
     [SerializeField] private GameObject respawnEffectPrefab;
@@ -19,18 +19,24 @@ public class PlayerRespawn : MonoBehaviour
     private SavePoint currentSavePoint;
     private bool respawnRequested;
 
-
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-
-        // セーブポイント未到達時は、ゲーム開始位置へ戻る。
         savedPosition = rb.position;
+
+        if (boss == null)
+        {
+            Debug.LogWarning(
+                "PlayerRespawnのBossが未設定です。ボス戦中の復帰制限は働きません。",
+                this
+            );
+        }
     }
 
     private void FixedUpdate()
     {
-        bool battled = bossPassedWall.GetComponent<BossController>().IsBattled;
+        bool battled = boss != null && boss.IsBattled;
+
         if (!battled && (respawnRequested || rb.position.y < fallHeight))
         {
             Respawn();
@@ -41,7 +47,6 @@ public class PlayerRespawn : MonoBehaviour
     {
         if (other.CompareTag(fallZoneTag))
         {
-            // 物理処理のタイミングで復帰する。
             respawnRequested = true;
             return;
         }
@@ -60,7 +65,6 @@ public class PlayerRespawn : MonoBehaviour
 
         currentSavePoint = savePoint;
         savedPosition = savePoint.RespawnPosition;
-
         Debug.Log("セーブポイントを更新しました。", savePoint);
     }
 
@@ -68,29 +72,28 @@ public class PlayerRespawn : MonoBehaviour
     {
         respawnRequested = false;
 
-        // 落下や移動の勢いをリセットする。
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
-
-        // ワールド座標で復帰位置を設定する。
         rb.position = savedPosition;
         transform.position = savedPosition;
 
-        if (respawnEffectPrefab != null)
+        if (respawnEffectPrefab == null)
         {
-            GameObject effect = Instantiate(
-                respawnEffectPrefab,
-                savedPosition + effectOffset,
-                Quaternion.identity
-            );
-
-            foreach (ParticleSystem particle
-                     in effect.GetComponentsInChildren<ParticleSystem>())
-            {
-                particle.Play(false);
-            }
-
-            Destroy(effect, effectLifetime);
+            return;
         }
+
+        GameObject effect = Instantiate(
+            respawnEffectPrefab,
+            savedPosition + effectOffset,
+            Quaternion.identity
+        );
+
+        foreach (ParticleSystem particle
+                 in effect.GetComponentsInChildren<ParticleSystem>())
+        {
+            particle.Play(false);
+        }
+
+        Destroy(effect, effectLifetime);
     }
 }

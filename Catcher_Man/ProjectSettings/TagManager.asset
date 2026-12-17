@@ -28,7 +28,7 @@ TagManager:
   - EquippedWeapon
   - PlayerBody
   - PixelGround
-  - WorldItem
+  - worldItem
   - Flash
   - 
   - 

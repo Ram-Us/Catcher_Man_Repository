@@ -130,7 +130,7 @@ MonoBehaviour:
   targetLayers:
     serializedVersion: 2
     m_Bits: 2048
-  resolutionHeight: 125
+  resolutionHeight: 91
   compositeMaterial: {fileID: 2100000, guid: 787032a54c73cdc46885f986a3922a1c, type: 2}
   showInSceneView: 1
 --- !u!114 &7833122117494664109

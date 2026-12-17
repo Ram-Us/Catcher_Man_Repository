@@ -55,6 +55,12 @@ public class ItemGimmick : MonoBehaviour {
     {
         id = itemId;
 
+        if (id == -1)
+        {
+            isInitialized = true;
+            return;
+        }
+
         if (db == null)
         {
             Debug.LogError("ItemDataBaseが設定されていません。", this);
@@ -70,6 +76,10 @@ public class ItemGimmick : MonoBehaviour {
             {
                 Debug.LogError($"ID {id} のアイテムがデータベースにありません。", this);
                 return;
+            }
+            if(id == -1)
+            {
+                Debug.Log("トラップ");
             }
             if (id != 9)
             {

@@ -161,12 +161,12 @@ public class MoveController : MonoBehaviour
     {
         moveInput = 0f;
 
-if (rb != null && !rb.isKinematic)
-{
-    Vector3 velocity = rb.linearVelocity;
-    velocity.z = 0f;
-    rb.linearVelocity = velocity;
-}
+    if (rb != null && !rb.isKinematic)
+    {
+        Vector3 velocity = rb.linearVelocity;
+        velocity.z = 0f;
+        rb.linearVelocity = velocity;
+    }
         moveAction.performed -= OnMove;
         moveAction.canceled -= OnMoveCanceled;
         jumpAction.started -= OnJump;
