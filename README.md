@@ -43,6 +43,7 @@
 ## 操作方法
 
 以下は[PlayerAction.inputactions](Catcher_Man/Assets/InputSystem/PlayerAction.inputactions)に登録された主な入力です。ゲームパッドの表示はSwitch Proコントローラー向けの設定です。
+操作説明の動画はこちら https://www.youtube.com/watch?v=Jr9reDuGBx4
 
 | 操作 | キーボード・マウス | ゲームパッド向け設定 |
 | --- | --- | --- |
