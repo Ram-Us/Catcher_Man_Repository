@@ -5,6 +5,7 @@ using System.Collections.Generic;
 
 public class BossController : MonoBehaviour,IEnemyProvider
 {
+    private const float AnimationEndNormalizedTime = 0.95f;
     private enum EnemyState
     {
         Idle,
@@ -307,7 +308,7 @@ public class BossController : MonoBehaviour,IEnemyProvider
                 {
                     // 前回のAttackの終端を新しい攻撃の終了と誤認しない。
                     if (!anim.IsInTransition(0) && stateInfo.IsName("Attack") &&
-                        stateInfo.normalizedTime < 0.95f)
+                        stateInfo.normalizedTime < AnimationEndNormalizedTime)
                         waitingForMeleeAnimation = false;
                     else
                         break;
@@ -327,7 +328,7 @@ public class BossController : MonoBehaviour,IEnemyProvider
 
                 // Attackアニメーションがほぼ終了したらCooldownへ移る
                 if (stateInfo.IsName("Attack") &&
-                    stateInfo.normalizedTime >= 0.95f)
+                    stateInfo.normalizedTime >= AnimationEndNormalizedTime)
                 {
                     isAttacking = false;
                     isShoot = false;
@@ -351,7 +352,7 @@ public class BossController : MonoBehaviour,IEnemyProvider
                 if (isShoot &&
                     stateInfo.IsName("Shoot") &&
                     !anim.IsInTransition(0) &&
-                    stateInfo.normalizedTime >= 0.95f)
+                    stateInfo.normalizedTime >= AnimationEndNormalizedTime)
                 {
                     isShoot = false;
                     if (random <= 0)
@@ -387,7 +388,7 @@ public class BossController : MonoBehaviour,IEnemyProvider
                 if (waitingForSpecialAnimation)
                 {
                     if (!anim.IsInTransition(0) && stateInfo.IsName("Special") &&
-                        stateInfo.normalizedTime < 0.95f)
+                        stateInfo.normalizedTime < AnimationEndNormalizedTime)
                         waitingForSpecialAnimation = false;
                     else
                         break;
@@ -396,7 +397,7 @@ public class BossController : MonoBehaviour,IEnemyProvider
                 {
                     if (!isSpecialShot &&
                         !anim.IsInTransition(0) &&
-                        stateInfo.normalizedTime >= 0.95f)
+                        stateInfo.normalizedTime >= AnimationEndNormalizedTime)
                     {
                         //Debug.Log("発射するぞ");
                         sp.EnergyBallShoot();
