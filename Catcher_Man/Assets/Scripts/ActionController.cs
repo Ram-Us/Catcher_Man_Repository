@@ -5,6 +5,34 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 public class ActionController : MonoBehaviour
 {
+    private const float RotatingProjectileAngularSpeed = 20f;
+    private const float SwingEffectLifetime = 0.5f;
+    private const int SpecialWeaponItemId = 9;
+
+    // アイテムIDに対応する装備姿勢。IDと座標を1か所で管理する。
+    private readonly struct WeaponPlacement
+    {
+        public readonly int ItemId;
+        public readonly Vector3 Position;
+        public readonly Vector3 EulerAngles;
+
+        public WeaponPlacement(int itemId, Vector3 position, Vector3 eulerAngles)
+        {
+            ItemId = itemId;
+            Position = position;
+            EulerAngles = eulerAngles;
+        }
+    }
+
+    private static readonly WeaponPlacement[] WeaponPlacements =
+    {
+        new(4, new Vector3(-4.02f, -1.46f, 0f), new Vector3(0f, 0f, 43f)),
+        new(5, new Vector3(-4.02f, -1.46f, 0f), new Vector3(0f, 0f, 43f)),
+        new(6, new Vector3(-7.69f, 0.72f, 0f), new Vector3(0f, 0f, 140f)),
+        new(7, new Vector3(-0.82f, -2.07f, 0f), Vector3.zero),
+        new(8, new Vector3(-7.1f, -2.55f, 0f), Vector3.zero)
+    };
+
     private InputAction catchAction,putAction,selectAction,throwAction,swingAction;
     private GameObject gb;
     private bool isTouched = false;
@@ -255,9 +283,9 @@ public class ActionController : MonoBehaviour
         Animator animator = weapon.activeSelf
             ? weaponAnimator : source.GetComponentInChildren<Animator>(true);
 
-        if ((int)dataBase.GetItemTypeById(selectedItemId) == 4)
+        if (dataBase.GetItemTypeById(selectedItemId) == ItemType.IronBall)
             return animator != null && !isAttacking;
-        if (selectedItemId == 9)
+        if (selectedItemId == SpecialWeaponItemId)
             return animator != null && sp != null && !isSpecialCharging;
 
         return weaponColliderController != null &&
@@ -465,7 +493,7 @@ public class ActionController : MonoBehaviour
     rg.isKinematic = false;
     rg.constraints &= ~RigidbodyConstraints.FreezePositionZ;
 
-    if ((int)dataBase.GetItemTypeById(selectedItemId) == 5)
+    if (dataBase.GetItemTypeById(selectedItemId) == ItemType.RotatedBullet)
     {
         rg.constraints |= RigidbodyConstraints.FreezePositionY;
         rg.useGravity = false;
@@ -494,23 +522,17 @@ public class ActionController : MonoBehaviour
     }
     
 
-    if (id == 5)
-    {
-        rg.constraints &= ~RigidbodyConstraints.FreezeRotationZ;
-        rgb.transform.rotation = Quaternion.Euler(0f,90f,beforeMoveDirection*90f);
-    }
-
-    // ItemTypeが5なら回転を加える
-    if ((int)dataBase.GetItemTypeById(selectedItemId) == 5)
+    // 投げたアイテムの種類で回転を決める。取得時のidは参照しない。
+    if (dataBase.GetItemTypeById(selectedItemId) == ItemType.RotatedBullet)
     {
         // オブジェクト自身のZ回転だけを許可;
         
         rg.constraints &= ~RigidbodyConstraints.FreezeRotationZ;
-
+        rgb.transform.rotation = Quaternion.Euler(0f, 90f, beforeMoveDirection * 90f);
 
         // angularVelocityはワールド座標なので、
         // transform.forwardでローカルZ軸をワールド方向へ変換する
-        rg.angularVelocity = rgb.transform.forward * 20f;
+        rg.angularVelocity = rgb.transform.forward * RotatingProjectileAngularSpeed;
     }
 
     if (sc.StockCount[selectNumber] <= 1)
@@ -655,7 +677,7 @@ public class ActionController : MonoBehaviour
         {
             return;
         }
-        if (selectedItemId > 0 && (int)dataBase.GetItemTypeById(selectedItemId) == 4)
+        if (selectedItemId > 0 && dataBase.GetItemTypeById(selectedItemId) == ItemType.IronBall)
         {
             if (weaponAnimator == null)
             {
@@ -676,7 +698,7 @@ public class ActionController : MonoBehaviour
             attackFlagCoroutine = StartCoroutine(
                 EndAttackAfterDelay(ironBallAttackDuration));
         }
-        else if (selectedItemId == 9)
+        else if (selectedItemId == SpecialWeaponItemId)
         {
             if (weaponAnimator == null)
             {
@@ -745,7 +767,7 @@ public class ActionController : MonoBehaviour
             
 
 
-                Destroy(effect, 0.5f);
+                Destroy(effect, SwingEffectLifetime);
             }
         }
         
@@ -922,7 +944,7 @@ public class ActionController : MonoBehaviour
         }
         int selectedItemId = GetSelectedItemId();
 
-        if (selectedItemId != 9 && specialShootCoroutine != null)
+        if (selectedItemId != SpecialWeaponItemId && specialShootCoroutine != null)
         {
             StopCoroutine(specialShootCoroutine);
             specialShootCoroutine = null;
@@ -937,28 +959,13 @@ public class ActionController : MonoBehaviour
         // IDごとの位置・回転はここで決める（すべてローカル座標）。
         activeWeaponPosition = normalWeaponPosition;
         activeWeaponEulerAngles = Vector3.zero;
-        switch (selectedItemId)
+        foreach (WeaponPlacement placement in WeaponPlacements)
         {
-            case 4:
-            case 5:
-                activeWeaponPosition = new Vector3(-4.02f, -1.46f, 0f);
-                activeWeaponEulerAngles = new Vector3(0f, 0f, 43f);
-                break;
-            case 6:
-            activeWeaponPosition = new Vector3(-7.69f, 0.72f, 0f);
-                activeWeaponEulerAngles = new Vector3(0f, 0f, 140f);
-                break;
-            case 7:
-                activeWeaponPosition = new Vector3(-0.82f, -2.07f, 0f);
-                break;
-            case 8:
-                activeWeaponPosition = new Vector3(-7.1f, -2.55f, 0f);
-                break;
-            case 9:
-                activeWeaponEulerAngles = Vector3.zero;
-                break;
+            if (placement.ItemId != selectedItemId) continue;
+            activeWeaponPosition = placement.Position;
+            activeWeaponEulerAngles = placement.EulerAngles;
+            break;
         }
-        //weapon.transform.position = selectedItemId == 4 ? new Vector3(-3.78f,-2.59f,0f) : new Vector3(-6.78f,-0.19f,0f);
 
         //Debug.Log(weaponRotationZ);
         // 空のスロットなら武器を隠す
@@ -1007,7 +1014,6 @@ public class ActionController : MonoBehaviour
         }
         weaponObject.SetActive(true);
         weapon.SetActive(true);
-        //Debug.Log((int)dataBase.GetItemTypeById(selectedItemId));
         weaponAnimator = weaponObject.GetComponentInChildren<Animator>(true);
         if (weaponAnimator != null)
         {

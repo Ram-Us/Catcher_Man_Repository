@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 public class GameOverController : MonoBehaviour
 {
+    private const float NavigationReleaseThreshold = 0.3f;
+    private const float NavigationSelectThreshold = 0.6f;
     [Header("画面")]
     [SerializeField] private Image darkImage;
     [SerializeField] private GameObject menuRoot;
@@ -225,11 +227,11 @@ public class GameOverController : MonoBehaviour
             Mathf.Abs(input.y)
         );
 
-        if (strength < 0.3f)
+        if (strength < NavigationReleaseThreshold)
         {
             stickReturned = true;
         }
-        else if (stickReturned && strength > 0.6f)
+        else if (stickReturned && strength > NavigationSelectThreshold)
         {
             int nextIndex;
 

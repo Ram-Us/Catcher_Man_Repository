@@ -85,6 +85,11 @@ public class MoveController : MonoBehaviour
     // ジャンプ直後に接地判定が残っても、連続ジャンプさせないための時間。
     private float jumpElapsedTime;
     private const float JumpRetryDelay = 0.15f;
+    private const float CrouchJumpReleaseDelay = 0.15f;
+    private const float JumpUpwardVelocityThreshold = 0.1f;
+    private const float SurfaceNormalThreshold = 0.5f;
+    private const float IntroArrivalTolerance = 0.05f;
+    private const float IntroMovementInputThreshold = 0.01f;
 
     // Triggerで検知したはしご。
     // 通常の衝突で検知するladderContactsとは分けて管理する。
@@ -252,7 +257,7 @@ public class MoveController : MonoBehaviour
             // 接地して上昇が止まれば再入力できるようにする。
             if (!isGround ||
                 (jumpElapsedTime >= JumpRetryDelay &&
-                rb.linearVelocity.y <= 0.1f))
+                rb.linearVelocity.y <= JumpUpwardVelocityThreshold))
             {
                 jumpConsumed = false;
             }
@@ -262,9 +267,9 @@ public class MoveController : MonoBehaviour
         {
             crouchJumpTime += Time.fixedDeltaTime;
 
-            if (crouchJumpTime > 0.15f &&
+            if (crouchJumpTime > CrouchJumpReleaseDelay &&
                 isGround &&
-                rb.linearVelocity.y <= 0.1f)
+                rb.linearVelocity.y <= JumpUpwardVelocityThreshold)
             {
                 crouchJump = false;
             }
@@ -514,9 +519,9 @@ public class MoveController : MonoBehaviour
                 // 装備など別Colliderの接触を本体の壁接触として扱わない。
                 if (bodyCollider != null && contact.thisCollider != bodyCollider) continue;
                 Vector3 normal = contact.normal;
-                if (Mathf.Abs(normal.y) >= 0.5f) continue;
-                blocksPositiveZ |= normal.z < -0.5f;
-                blocksNegativeZ |= normal.z > 0.5f;
+                if (Mathf.Abs(normal.y) >= SurfaceNormalThreshold) continue;
+                blocksPositiveZ |= normal.z < -SurfaceNormalThreshold;
+                blocksNegativeZ |= normal.z > SurfaceNormalThreshold;
             }
         }
         if (blocksPositiveZ) positiveZWalls.Add(other);
@@ -605,7 +610,7 @@ public class MoveController : MonoBehaviour
             bool standingOnTop = false;
             for (int i = 0; i < collision.contactCount; i++)
             {
-                if (collision.GetContact(i).normal.y > 0.5f)
+                if (collision.GetContact(i).normal.y > SurfaceNormalThreshold)
                 {
                     standingOnTop = true;
                     break;
@@ -772,7 +777,7 @@ public class MoveController : MonoBehaviour
         float difference = introTargetZ - rb.position.z;
 
         if (introWalking &&
-            Mathf.Abs(difference) <= 0.05f &&
+            Mathf.Abs(difference) <= IntroArrivalTolerance &&
             isGround)
         {
             introWalking = false;
@@ -781,7 +786,7 @@ public class MoveController : MonoBehaviour
 
         float speedZ = 0f;
 
-        if (introWalking && Mathf.Abs(difference) > 0.05f)
+        if (introWalking && Mathf.Abs(difference) > IntroArrivalTolerance)
         {
             // 目的地を通り越さない速度にする。
             speedZ = Mathf.Clamp(
@@ -792,7 +797,7 @@ public class MoveController : MonoBehaviour
         }
 
         // PlayerSpriteControllerがこの値を使って左右・歩行を判断する。
-        moveInput = Mathf.Abs(speedZ) > 0.01f
+        moveInput = Mathf.Abs(speedZ) > IntroMovementInputThreshold
             ? Mathf.Sign(speedZ)
             : 0f;
 

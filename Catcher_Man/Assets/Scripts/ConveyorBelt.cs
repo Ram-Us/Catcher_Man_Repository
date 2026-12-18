@@ -8,6 +8,11 @@ public class ConveyorBelt : MonoBehaviour
     [SerializeField, Min(0f)] private float beltSpeed = 2f;
     [SerializeField, Range(0f, 1f)] private float inputSpeedMultiplier = 0.5f;
 
+    private const float ItemQueryHeightAboveBelt = 0.2f;
+    private const float ItemQueryHalfHeight = 0.3f;
+    private const float ItemBottomToleranceBelowBelt = 0.1f;
+    private const float ItemBottomToleranceAboveBelt = 0.2f;
+
     private readonly Dictionary<Rigidbody, RigidbodyConstraints> itemConstraints = new();
     private readonly HashSet<Rigidbody> currentItems = new();
     private readonly List<Rigidbody> itemsToRelease = new();
@@ -25,8 +30,8 @@ public class ConveyorBelt : MonoBehaviour
     private void FixedUpdate()
     {
         Bounds bounds = beltCollider.bounds;
-        Vector3 queryCenter = new(bounds.center.x, bounds.max.y + 0.2f, bounds.center.z);
-        Vector3 queryExtents = new(bounds.extents.x, 0.3f, bounds.extents.z);
+        Vector3 queryCenter = new(bounds.center.x, bounds.max.y + ItemQueryHeightAboveBelt, bounds.center.z);
+        Vector3 queryExtents = new(bounds.extents.x, ItemQueryHalfHeight, bounds.extents.z);
         Collider[] overlaps = Physics.OverlapBox(
             queryCenter,
             queryExtents,
@@ -40,8 +45,8 @@ public class ConveyorBelt : MonoBehaviour
         foreach (Collider itemCollider in overlaps)
         {
             if (itemCollider == beltCollider || !IsItem(itemCollider) ||
-                itemCollider.bounds.min.y < bounds.max.y - 0.1f ||
-                itemCollider.bounds.min.y > bounds.max.y + 0.2f)
+                itemCollider.bounds.min.y < bounds.max.y - ItemBottomToleranceBelowBelt ||
+                itemCollider.bounds.min.y > bounds.max.y + ItemBottomToleranceAboveBelt)
             {
                 continue;
             }
